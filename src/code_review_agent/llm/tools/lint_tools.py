@@ -1,4 +1,4 @@
-"""Lint 工具：让 LLM 能对代码片段运行静态检查（ruff / mypy）。"""
+"""Lint 工具：让 LLM 能对代码片段运行静态检查（ruff / mypy / ktlint）。"""
 
 from __future__ import annotations
 
@@ -33,11 +33,11 @@ def _run_subprocess(
 
 
 def create_lint_tools() -> list[StructuredTool]:
-    """构造 lint 工具：run_ruff / run_mypy。"""
+    """构造 lint 工具：run_ruff / run_mypy / run_ktlint。"""
 
     @tool
     def run_ruff(code: str, filename: str = "review.py") -> str:
-        """对代码片段运行 ruff 静态检查（lint），返回检查结果。
+        """对 Python 代码片段运行 ruff 静态检查（lint），返回检查结果。
 
         用于发现未定义变量、未使用导入、可变默认参数、风格问题等。
 
@@ -52,7 +52,7 @@ def create_lint_tools() -> list[StructuredTool]:
 
     @tool
     def run_mypy(code: str, filename: str = "review.py") -> str:
-        """对代码片段运行 mypy 类型检查，返回类型错误。
+        """对 Python 代码片段运行 mypy 类型检查，返回类型错误。
 
         用于发现类型不匹配、可空值误用等仅靠类型信息才能暴露的问题。
 
@@ -65,4 +65,19 @@ def create_lint_tools() -> list[StructuredTool]:
             tmp_file.write_text(code, encoding="utf-8")
             return _run_subprocess(["mypy", "--no-error-summary", str(tmp_file)])
 
-    return [run_ruff, run_mypy]
+    @tool
+    def run_ktlint(code: str, filename: str = "review.kt") -> str:
+        """对 Kotlin 代码片段运行 ktlint 风格检查，返回检查结果。
+
+        用于发现 Kotlin 代码的命名、缩进、导入顺序等风格问题。
+
+        Args:
+            code: 待检查的 Kotlin 代码片段。
+            filename: 虚拟文件名。
+        """
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_file = Path(tmpdir) / filename
+            tmp_file.write_text(code, encoding="utf-8")
+            return _run_subprocess(["ktlint", str(tmp_file)])
+
+    return [run_ruff, run_mypy, run_ktlint]
