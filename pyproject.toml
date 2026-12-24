@@ -1,0 +1,87 @@
+[project]
+name = "code-review-agent"
+version = "0.1.0"
+description = "AI-powered code review agent with LangGraph, MCP, RAG, and Function Calling"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [
+    { name = "Your Name", email = "your@email.com" }
+]
+keywords = ["code-review", "ai", "langgraph", "mcp", "rag", "llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+dependencies = [
+    # LangChain & LangGraph
+    "langchain>=0.3.0",
+    "langgraph>=0.4.0",
+    "langchain-openai>=0.3.0",
+    "langchain-chroma>=0.2.0",
+    "langchain-text-splitters>=0.3.0",
+    # MCP
+    "mcp>=1.5.0",
+    # RAG & Embeddings
+    "chromadb>=0.6.0",
+    "sentence-transformers>=3.0.0",
+    # Git Integration
+    "PyGithub>=2.5.0",
+    "gitpython>=3.1.0",
+    # Web API
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "httpx>=0.28.0",
+    # Config & Logging
+    "pydantic-settings>=2.0.0",
+    "structlog>=24.0.0",
+    # Observability
+    "langfuse>=2.0.0",
+    "rank-bm25>=0.2.2",
+    "langgraph-checkpoint-sqlite>=3.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.25.0",
+    "pytest-mock>=3.14.0",
+    "pytest-cov>=6.0",
+    "ruff>=0.9.0",
+    "mypy>=1.14.0",
+]
+
+[project.scripts]
+code-review-agent = "code_review_agent.main:main"
+
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
