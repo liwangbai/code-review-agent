@@ -53,11 +53,12 @@ class GitHubClient:
         repo = self._gh.get_repo(repo_full_name)
         pr = repo.get_pull(pr_number)
 
-        # Collect changed file paths
-        changed_files = [f.filename for f in pr.get_files()]
+        # Collect changed files（先物化成 list，避免 PaginatedList 重复请求）
+        files = list(pr.get_files())
+        changed_files = [f.filename for f in files]
 
-        # Get unified diff as text (three-dot diff: PR branch vs base)
-        diff_text = pr.get_diff()
+        # 重建 unified diff（PyGithub 的 PullRequest 无 get_diff，从 File.patch 拼装）
+        diff_text = self._reconstruct_diff(files)
 
         return PullRequestInfo(
             repo_full_name=repo_full_name,
@@ -82,6 +83,18 @@ class GitHubClient:
         """
         pr_info = self.get_pr(repo_full_name, pr_number)
         return pr_info.diff_text
+
+    @staticmethod
+    def _reconstruct_diff(files: list) -> str:
+        """从 PyGithub 的 File 列表重建 unified diff 文本。
+
+        每个 File.patch 是 hunk 内容（含 @@ 头），拼上 diff --git 头即可被 DiffParser 解析。
+        """
+        parts = []
+        for f in files:
+            if f.patch:
+                parts.append(f"diff --git a/{f.filename} b/{f.filename}\n{f.patch}")
+        return "\n".join(parts)
 
     # ----------------------------------------------------------------
     # File Operations

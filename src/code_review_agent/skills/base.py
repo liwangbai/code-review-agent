@@ -106,6 +106,7 @@ def build_skill_prompt(skill_name: str, role: str, focus_areas: list[str]) -> st
         "  get_file_content 查看完整文件，search_codebase 检索相关代码，\n"
         "  get_best_practices 查询最佳实践。\n"
         "- 只上报与你的专业领域相关、且确认真实存在的问题，宁缺毋滥。\n"
+        "- 信息足够就尽快用 submit_findings 提交结论，不要反复拉取同一文件或过度调用工具。\n"
         f'- 分析完成后用 submit_findings 提交结论，skill 字段填 "{skill_name}"；\n'
         "  若没有问题则提交空列表。\n"
         '- 结论用中文书写，description 讲清「为什么是问题」，suggestion 给出「怎么改」。\n'

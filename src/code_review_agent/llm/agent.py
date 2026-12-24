@@ -20,7 +20,7 @@ from code_review_agent.utils.logging import get_logger
 
 logger = get_logger(__name__)
 
-DEFAULT_MAX_ROUNDS = 10
+DEFAULT_MAX_ROUNDS = 20
 
 
 def run_agent_loop(

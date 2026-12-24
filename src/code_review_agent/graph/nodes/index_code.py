@@ -33,9 +33,16 @@ def _clone_and_index(repo_full_name: str, base_branch: str) -> str:
     """
     import git
 
+    from code_review_agent.config import get_settings
     from code_review_agent.rag.indexer import CodebaseIndexer
 
-    url = f"https://github.com/{repo_full_name}.git"
+    # 私有仓库需要带 token 克隆，否则 403
+    token = get_settings().github_token
+    url = (
+        f"https://x-access-token:{token}@github.com/{repo_full_name}.git"
+        if token
+        else f"https://github.com/{repo_full_name}.git"
+    )
     tmpdir = tempfile.mkdtemp(prefix="code_review_")
     collection = _collection_name(repo_full_name)
     try:
