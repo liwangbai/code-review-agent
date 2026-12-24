@@ -66,6 +66,7 @@ def review_chunk(
     chunk: DiffChunk,
     repo_full_name: str,
     *,
+    base_branch: str = "",
     retriever: Any | None = None,
     knowledge_base: Any | None = None,
     context: list[Any] | None = None,
@@ -82,7 +83,10 @@ def review_chunk(
         llm: 可选，自定义 LLM（测试用）。
     """
     tools = build_review_tools(
-        repo_full_name, retriever=retriever, knowledge_base=knowledge_base
+        repo_full_name,
+        base_branch=base_branch,
+        retriever=retriever,
+        knowledge_base=knowledge_base,
     )
     tools.append(create_submit_findings_tool())
 

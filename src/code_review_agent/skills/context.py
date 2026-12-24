@@ -21,6 +21,7 @@ class SkillReviewContext:
     chunk: DiffChunk
     repo_full_name: str
     context: list[Document] = field(default_factory=list)
+    base_branch: str = ""
     retriever: Any | None = None
     knowledge_base: Any | None = None
     llm: Any | None = None

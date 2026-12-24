@@ -45,12 +45,13 @@ class ToolRegistry:
 def build_review_tools(
     repo_full_name: str,
     *,
+    base_branch: str = "",
     retriever: Any | None = None,
     knowledge_base: Any | None = None,
 ) -> list[StructuredTool]:
     """组装审查用的全部工具：git + lint + rag。"""
     tools: list[StructuredTool] = []
-    tools.extend(create_git_tools(repo_full_name))
+    tools.extend(create_git_tools(repo_full_name, base_branch=base_branch))
     tools.extend(create_lint_tools())
     tools.extend(create_rag_tools(retriever=retriever, knowledge_base=knowledge_base))
     return tools

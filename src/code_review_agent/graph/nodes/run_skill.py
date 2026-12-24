@@ -25,6 +25,7 @@ def make_run_skill_node(
             chunk=state["chunk"],
             repo_full_name=state["repo_full_name"],
             context=state.get("rag_context", []),
+            base_branch=state.get("base_branch", ""),
         )
         findings = skill.review(context)
         return {"findings": findings, "skills_used": [skill.name]}
