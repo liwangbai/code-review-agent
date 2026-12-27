@@ -41,18 +41,23 @@ def get_llm() -> ChatOpenAI:
 
 
 def _langfuse_callbacks() -> list:
-    """若环境里配置了 LangFuse，返回追踪 callback；否则空列表。
+    """若配置了 LangFuse，返回追踪 callback；否则空列表。
 
-    LangFuse 的 CallbackHandler 从环境变量 LANGFUSE_PUBLIC_KEY /
-    LANGFUSE_SECRET_KEY 读取配置，自动开启 LLM 调用全链路追踪。
+    从 settings 读取 key（settings 会读 .env 文件），同步到进程环境后由
+    LangFuse 的 CallbackHandler 读取，自动开启 LLM 调用全链路追踪。
     """
-    import os
-
-    if not (os.environ.get("LANGFUSE_PUBLIC_KEY") and os.environ.get("LANGFUSE_SECRET_KEY")):
+    settings = get_settings()
+    if not (settings.langfuse_public_key and settings.langfuse_secret_key):
         return []
     try:
+        import os
+
         from langfuse.langchain import CallbackHandler
 
+        # .env 的 key 不会自动进进程环境，这里同步给 CallbackHandler 读取
+        os.environ.setdefault("LANGFUSE_PUBLIC_KEY", settings.langfuse_public_key)
+        os.environ.setdefault("LANGFUSE_SECRET_KEY", settings.langfuse_secret_key)
+        os.environ.setdefault("LANGFUSE_HOST", settings.langfuse_host)
         return [CallbackHandler()]
     except ImportError:
         logger.warning("langfuse 未安装，跳过 LLM 追踪")
