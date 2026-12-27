@@ -36,3 +36,6 @@ Thumbs.db
 
 # MCP
 .claude/mcp.json
+
+# 面试资料（不进公开仓库）
+INTERVIEW_QA.md
