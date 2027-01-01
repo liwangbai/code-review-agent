@@ -4,6 +4,7 @@ Code Review Agent — Main CLI entry point.
 Usage:
     code-review-agent --mode api     # Start FastAPI server
     code-review-agent --mode mcp     # Start MCP server (stdio)
+    code-review-agent --mode review --repo owner/repo --pr 123   # 一次性审查 PR
 """
 
 from __future__ import annotations
@@ -20,9 +21,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--mode",
-        choices=["api", "mcp"],
+        choices=["api", "mcp", "review"],
         default="api",
-        help="Run mode: 'api' for FastAPI server, 'mcp' for MCP stdio server",
+        help="Run mode: api / mcp / review",
     )
     parser.add_argument(
         "--host",
@@ -35,6 +36,17 @@ def main() -> None:
         default=None,
         help="API server port (default: from API_PORT env or 8000)",
     )
+    parser.add_argument(
+        "--repo",
+        default=None,
+        help="仓库名 owner/repo（--mode review 时必填）",
+    )
+    parser.add_argument(
+        "--pr",
+        type=int,
+        default=None,
+        help="PR 编号（--mode review 时必填）",
+    )
 
     args = parser.parse_args()
 
@@ -42,6 +54,8 @@ def main() -> None:
         _run_api(args)
     elif args.mode == "mcp":
         _run_mcp(args)
+    elif args.mode == "review":
+        _run_review(args)
 
 
 def _run_api(args: argparse.Namespace) -> None:
@@ -70,6 +84,17 @@ def _run_mcp(_args: argparse.Namespace) -> None:
 
     print("Starting Code Review Agent MCP Server (stdio)...", file=sys.stderr)
     run()
+
+
+def _run_review(args: argparse.Namespace) -> None:
+    """一次性审查一个 PR（跑完整 graph，提交 review 后退出）。"""
+    from code_review_agent.mcp.tool_definitions import review_pr
+
+    if not args.repo or not args.pr:
+        print("--mode review 需要 --repo 和 --pr", file=sys.stderr)
+        sys.exit(2)
+    report = review_pr(args.repo, args.pr)
+    print(report)
 
 
 if __name__ == "__main__":

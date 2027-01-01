@@ -1,0 +1,29 @@
+# AI 代码审查 workflow —— 复制到【目标仓库】的 .github/workflows/review.yml 使用
+#
+# 前提：
+#   1. agent 镜像已构建并推送到 GHCR（见 agent 仓库的 .github/workflows/build-image.yml）
+#   2. 目标仓库 Settings → Secrets → Actions 配置 DEEPSEEK_API_KEY
+#   3. 镜像若是私有，还需给目标仓库配一个能拉取 GHCR 的 token（read:packages）
+name: AI Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read        # agent 需要 clone 仓库（索引用）
+      pull-requests: write  # agent 需要提交 review
+
+    steps:
+      - name: AI 代码审查
+        run: |
+          docker run --rm \
+            -e DEEPSEEK_API_KEY="${{ secrets.DEEPSEEK_API_KEY }}" \
+            -e GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}" \
+            ghcr.io/<OWNER>/code-review-agent:latest \
+            --mode review \
+            --repo "${{ github.repository }}" \
+            --pr "${{ github.event.pull_request.number }}"

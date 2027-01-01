@@ -17,4 +17,6 @@ RUN uv sync --frozen --no-dev
 EXPOSE 8000
 
 # 通过环境变量注入 DEEPSEEK_API_KEY / GITHUB_TOKEN / LANGFUSE_* 等
-CMD ["uv", "run", "code-review-agent", "--mode", "api", "--host", "0.0.0.0", "--port", "8000"]
+# ENTRYPOINT 固定启动命令，CMD 是默认模式；运行时可用 --mode review 覆盖
+ENTRYPOINT ["uv", "run", "code-review-agent"]
+CMD ["--mode", "api", "--host", "0.0.0.0", "--port", "8000"]
