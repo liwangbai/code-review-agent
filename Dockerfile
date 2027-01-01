@@ -4,6 +4,10 @@ FROM python:3.12-slim
 # 从官方 uv 镜像复制 uv 二进制
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
+# 安装系统依赖：git（GitPython 克隆仓库需要系统 git 可执行文件）
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # 复制依赖清单与源码（运行时需要 src/ 与 knowledge/）
