@@ -14,6 +14,9 @@ COPY knowledge/ knowledge/
 # 安装依赖 + 项目本身
 RUN uv sync --frozen --no-dev
 
+# 预下载 embedding 模型（约 90MB），运行时零下载；换 EMBEDDING_MODEL 时同步改这里
+RUN uv run python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
+
 EXPOSE 8000
 
 # 通过环境变量注入 DEEPSEEK_API_KEY / GITHUB_TOKEN / LANGFUSE_* 等
